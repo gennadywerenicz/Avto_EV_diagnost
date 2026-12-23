@@ -510,7 +510,7 @@ def main(argv=None):
         if idx is None:
             print("Пока. Протоколы и журнал сохранены в домашней папке.")
             print()
-            print("Concept & Creative Director: Gennady Werenicz · System Architecture & Implementation: Muse")
+            print("© 2026 Gennady Werenicz · Concept & Creative Direction: Gennady Werenicz · System Architecture & Development: Muse")
             return 0
         if idx == 0:
             diagnose(catalog, methods)
@@ -558,4 +558,4 @@ if __name__ == "__main__":
     except (KeyboardInterrupt, EOFError):
         print("\nОстановлено. Уже сохранённые протоколы и журнал не потеряны.")
         print()
-        print("Concept & Creative Director: Gennady Werenicz · System Architecture & Implementation: Muse")
+        print("© 2026 Gennady Werenicz · Concept & Creative Direction: Gennady Werenicz · System Architecture & Development: Muse")

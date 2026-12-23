@@ -10,4 +10,4 @@
 
 About: Home demonstration edition guide. Demonstration only — all work belongs to a service. Main materials are in Russian.
 
-Concept & Creative Director: Gennady Werenicz · System Architecture & Implementation: Muse
+© 2026 Gennady Werenicz · Concept & Creative Direction: Gennady Werenicz · System Architecture & Development: Muse
