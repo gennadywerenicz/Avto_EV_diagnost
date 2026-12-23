@@ -1,5 +1,9 @@
 # Домашняя демонстрационная версия
 
+Concept & Creative Director: Gennady Werenicz · System Architecture & Implementation: Muse
+
+Home demonstration edition: detailed program and code description. Main materials are in Russian.
+
 > ⚠ **Предупреждение.** Это демонстрация возможностей полной версии, а не инструкция для повторения. Все работы на автомобиле должны выполняться на сервисе у специалистов. Не лезь в HV/BMS, тормоза, рулевое, SRS (подушки), топливную систему и проводку. Запах гари, дым, нагрев, искры, утечка топлива или ошибки безопасности — не продолжай, отойди от машины и вызывай эвакуатор/сервис.
 
 

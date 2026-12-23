@@ -1,6 +1,12 @@
-# Avto_EV_diagnost — домашняя демонстрационная версия
+# Avto_EV_diagnost — home demonstration edition
 
-Идея: Геннадий Веренич · Реализация: Muse
+Concept & Creative Director: Gennady Werenicz · System Architecture & Implementation: Muse
+
+Free home demo of the full car-diagnostics navigator: the complete
+method skeleton, step-by-step algorithm, Volkswagen Passat B5 and
+Nissan Leaf written out, safety and simple home topics. No chatbot,
+no AI, no limits. Demonstration only — all work belongs to a service.
+Main materials are in Russian.
 
 > ⚠ **Предупреждение.** Это демонстрация возможностей полной версии, а не инструкция для повторения. Все работы на автомобиле должны выполняться на сервисе у специалистов. Не лезь в HV/BMS, тормоза, рулевое, SRS (подушки), топливную систему и проводку. Запах гари, дым, нагрев, искры, утечка топлива или ошибки безопасности — не продолжай, отойди от машины и вызывай эвакуатор/сервис.
 
@@ -41,7 +47,7 @@ python3 main.py search лампочки
 ## Полная версия
 
 Полная версия со специальными проверками и глубокой диагностикой в этот
-открытый репозиторий не публикуется. Автор: Геннадий Веренич,
+открытый репозиторий не публикуется. Contact: Gennady Werenicz,
 gennadywerenicz@gmail.com, GitHub: gennadywerenicz.
 
 ## Безопасность

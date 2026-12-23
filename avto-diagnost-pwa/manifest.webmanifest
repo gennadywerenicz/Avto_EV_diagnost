@@ -1,7 +1,7 @@
 {
-  "name": "АвтоДиагност",
-  "short_name": "АвтоДиагност",
-  "description": "44 методики автодиагностики, чек-листы, журнал и калькуляторы. Работает офлайн.",
+  "name": "Avto Diagnost",
+  "short_name": "Avto Diagnost",
+  "description": "Home demonstration edition of the car-diagnostics navigator: 49-method skeleton, step-by-step checklists, journal and calculators. Works offline. Concept & Creative Director: Gennady Werenicz · System Architecture & Implementation: Muse",
   "lang": "ru",
   "start_url": ".",
   "scope": ".",
