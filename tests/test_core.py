@@ -61,5 +61,19 @@ class TestDemo(unittest.TestCase):
         names = [str(p.relative_to(ROOT)) for p in ROOT.rglob("*") if p.is_file()]
         self.assertFalse(any("telegram" in n or "bot_" in n for n in names))
 
+    def test_no_tariff_restrictions(self):
+        for rel in ["avto/tariff.py", "tests/test_tariff.py", "LICENSE",
+                    "COMMERCIAL-LICENSE"]:
+            self.assertFalse((ROOT / rel).exists(), rel)
+        for rel in ["main.py", "README.md", "docs/INSTRUKCIYA.md",
+                    "avto-diagnost-pwa/index.html", "avto-diagnost-pwa/app.js",
+                    "avto-diagnost-pwa/README.txt"]:
+            body = (ROOT / rel).read_text().lower()
+            for phrase in ["одна своя машина", "смена раз в 30 дней",
+                           "коммерческий режим", "1% от дохода",
+                           "vin_hash", "телеметр", "активац"]:
+                self.assertNotIn(phrase, body, rel)
+        self.assertIn("без ограничений", (ROOT / "README.md").read_text())
+
 if __name__ == "__main__":
     unittest.main()

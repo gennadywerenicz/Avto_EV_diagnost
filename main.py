@@ -8,11 +8,6 @@
 """
 import sys
 
-from avto.tariff import (BRANDS, accept_commercial, car_title, choose_brand,
-                         choose_car, filter_method_text, parse_car_args,
-                         quarterly_report, register_case,
-                         load_state, render_tariff, save_state, sto_payment,
-                         visible_methods)
 from avto.core import (Protocol, RepairJournal, extract_checklist,
                        filter_methods, list_methods, list_oscillograms,
                        load_catalog, parasitic_draw, render_oscillogram,
@@ -79,13 +74,13 @@ def ask_float(prompt, example="", default=None):
                   "например 12,5.")
 
 
-def show_method(method, state=None):
+def show_method(method):
     print(f"\n=== {method.title} ===")
     print(SAFETY_WARNING)
     if method.hv:
         print("ВНИМАНИЕ: высоковольтная тема. Нет мануала модели, обучения "
               "и СИЗ — нет HV-работы, только 12 В и сканер.")
-    text = filter_method_text(method.text(), state) if state else method.text()
+    text = method.text()
     for title, body in sections(text):
         print(f"\n## {title}\n")
         print(body)
@@ -94,19 +89,12 @@ def show_method(method, state=None):
             return
 
 
-def run_checklist(method, vehicle_title, symptom_title, car="", complaint="", state=None):
-    if state is not None:
-        try:
-            register_case(state, method.filename)
-            save_state(state)
-        except ValueError as exc:
-            print(f"\n{exc}")
-            return None
+def run_checklist(method, vehicle_title, symptom_title, car="", complaint=""):
     steps = extract_checklist(method.text())
     if not steps:
         print("В этой методике нет отдельного чек-листа. Покажу её целиком, "
               "чтобы ничего не потерять.")
-        show_method(method, state=state)
+        show_method(method)
         return None
     print(f"\n=== Чек-лист: {method.title} ===")
     print(SAFETY_WARNING)
@@ -181,7 +169,7 @@ def pick_method(methods, title="Методика:"):
     return methods[idx] if idx is not None else None
 
 
-def method_action(method, vehicle_title, symptom_title, car="", complaint="", state=None):
+def method_action(method, vehicle_title, symptom_title, car="", complaint=""):
     idx = ask_choice(
         "Что делаем с методикой?",
         ["Пройти чек-лист по шагам и записать протокол в журнал",
@@ -189,13 +177,13 @@ def method_action(method, vehicle_title, symptom_title, car="", complaint="", st
         hint="для реальной машины выбирай чек-лист: останутся цифры и вывод")
     if idx == 0:
         return run_checklist(method, vehicle_title, symptom_title,
-                             car=car, complaint=complaint, state=state)
+                             car=car, complaint=complaint)
     if idx == 1:
-        show_method(method, state=state)
+        show_method(method)
     return None
 
 
-def diagnose(catalog, methods, state=None):
+def diagnose(catalog, methods):
     vehicles = catalog["vehicle_types"]
     idx = ask_choice("Какой тип авто диагностируем?",
                      [v["title"] for v in vehicles],
@@ -271,14 +259,14 @@ def diagnose(catalog, methods, state=None):
             hint="без питания и массы методика может врать")
         if idx == 0:
             run_checklist(basic[0], vehicle["title"], symptom_title,
-                          car=car, complaint=complaint, state=state)
+                          car=car, complaint=complaint)
         elif idx is None:
             return
     method_action(method, vehicle["title"], symptom_title,
-                  car=car, complaint=complaint, state=state)
+                  car=car, complaint=complaint)
 
 
-def symptom_search_menu(methods, state=None):
+def symptom_search_menu(methods):
     query = ask_text("Опиши симптом свободными словами",
                      "не заводится, стартер крутит, дыма нет")
     if not query:
@@ -295,7 +283,7 @@ def symptom_search_menu(methods, state=None):
     method = pick_method([item["method"] for item in found],
                          title="Открыть методику?")
     if method:
-        method_action(method, "Тип авто не указан", query, complaint=query, state=state)
+        method_action(method, "Тип авто не указан", query, complaint=query)
 
 
 def oscillogram_menu():
@@ -391,57 +379,6 @@ def journal_menu():
     input("\nEnter — в меню: ")
 
 
-def tariff_menu(state):
-    print()
-    print(render_tariff(state))
-    idx = ask_choice(
-        "Тариф и своя машина:",
-        ["Выбрать/сменить свою машину (раз в 30 дней)",
-         "Список марок",
-         "Принять коммерческую лицензию: все машины, 1% от дохода",
-         "Расчёт полной версии для СТО"],
-        hint="дома бесплатно одна своя машина без лимита неисправностей, зарабатываешь — коммерческий режим")
-    if idx == 0:
-        brand = ask_text("Марка своей машины", "Opel")
-        if brand:
-            model = ask_text("Модель", "Astra G") or ""
-            year = ask_text("Год", "1999") or ""
-            vin = ask_text("VIN, необязательно, хранится только хеш локально") or ""
-            try:
-                choose_car(state, brand, model, year, vin)
-                save_state(state)
-                print(f"Своя машина: {car_title(state)}")
-            except ValueError as exc:
-                print(exc)
-    elif idx == 1:
-        print(", ".join(BRANDS))
-    elif idx == 2:
-        print("Коммерческое использование: все машины, платёж 1% от дохода")
-        print("от работ с программой, отчёт и оплата ежеквартально.")
-        print("Полные условия: COMMERCIAL-LICENSE.")
-        confirm = ask_text("Напиши ПРИНИМАЮ, чтобы включить коммерческий режим")
-        if confirm and confirm.strip().upper() == "ПРИНИМАЮ":
-            accept_commercial(state)
-            save_state(state)
-            print("Коммерческий режим включён, все машины открыты.")
-            print("Перезапусти программу, чтобы список методик обновился.")
-        else:
-            print("Не включил. Домашний режим остался как был.")
-    elif idx == 3:
-        income = ask_float("Доход СТО за месяц от работ с программой, BYN",
-                           "10000")
-        places = ask_float("Рабочих мест", "1", default=1)
-        if income is not None and places is not None:
-            try:
-                r = sto_payment(income, int(places))
-                print(f"Подписка: {r['subscription_byn']:g} BYN, "
-                      f"1% от дохода: {r['percent_byn']:g} BYN, "
-                      f"потолок: {r['cap_byn']:g} BYN")
-                print(f"Итого за месяц: {r['payment_byn']:g} BYN")
-            except ValueError as exc:
-                print(exc)
-    input("\nEnter — в меню: ")
-
 
 def print_help():
     print("""avto-diagnost — домашняя демонстрационная версия.
@@ -465,13 +402,6 @@ HV/BMS, тормоза, рулевое, SRS, топливную систему �
   avdiag journal                 последние записи журнала ремонтов
   avdiag journal Astra           поиск по журналу
   avdiag buycheck                проверка перед покупкой машины
-  avdiag tariff                  тариф: дома одна своя машина, коммерчески все
-  avdiag brands                  список марок
-  avdiag car Opel Astra 1999     своя машина дома (смена раз в 30 дней)
-  avdiag commercial accept       принять коммерческую лицензию, все машины
-  avdiag report 10000            одна форма квартального отчёта, доход BYN
-  avdiag sto 10000 1             расчёт полной версии СТО: доход BYN, мест
-  avdiag license                 условия: личное бесплатно, коммерческое 1%
   avdiag help                    эта подсказка
 """)
 
@@ -479,8 +409,7 @@ HV/BMS, тормоза, рулевое, SRS, топливную систему �
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
     catalog = load_catalog()
-    state = load_state()
-    methods = visible_methods(list_methods(catalog), state)
+    methods = list_methods(catalog)
     if argv:
         command = argv[0].lower()
         if command in ("help", "--help", "-h", "помощь"):
@@ -545,72 +474,6 @@ def main(argv=None):
             else:
                 print(journal.render(journal.entries()[-20:]))
             return 0
-        if command in ("tariff", "тариф"):
-            print(render_tariff(state))
-            return 0
-        if command in ("brands", "марки"):
-            print(", ".join(BRANDS))
-            return 0
-        if command in ("car", "машина", "brand", "марка") and len(argv) > 1:
-            try:
-                brand, model, year, vin = parse_car_args(argv[1:])
-                choose_car(state, brand, model, year, vin)
-                save_state(state)
-                print(f"Своя машина: {car_title(state)}")
-                print("Неисправности по ней дома без лимита.")
-                return 0
-            except ValueError as exc:
-                print(exc)
-                return 2
-        if command in ("report", "отчёт", "отчет") and len(argv) > 1:
-            try:
-                print(quarterly_report(float(argv[1].replace(",", ".")),
-                                       period=" ".join(argv[2:])))
-                return 0
-            except ValueError as exc:
-                print(exc)
-                return 2
-        if command in ("commercial", "коммерческий"):
-            if len(argv) > 1 and argv[1].lower() in ("accept", "принимаю"):
-                accept_commercial(state)
-                save_state(state)
-                print("Коммерческий режим включён, все машины открыты.")
-                print("Платёж 1% от дохода, отчёт ежеквартально: "
-                      "COMMERCIAL-LICENSE.")
-                return 0
-            print(render_tariff(state))
-            print("Включить: avdiag commercial accept")
-            return 0
-        if command in ("sto", "сто"):
-            try:
-                income = float(argv[1].replace(",", "."))
-                places = int(argv[2]) if len(argv) > 2 else 1
-                r = sto_payment(income, places)
-            except (ValueError, IndexError):
-                print("Нужно: доход за месяц BYN и число рабочих мест. "
-                      "Пример: avdiag sto 10000 1")
-                return 2
-            print("Полная версия для СТО: ИИ-бот, подписчики, статистика,")
-            print("обновления, контроль. Обычным людям не нужна.")
-            print(f"Доход: {r['income_byn']:g} BYN, мест: {r['workplaces']}")
-            print(f"Подписка: {r['subscription_byn']:g} BYN "
-                  f"(120 первое место, 90 следующее)")
-            print(f"1% от дохода: {r['percent_byn']:g} BYN, "
-                  f"потолок: {r['cap_byn']:g} BYN")
-            print(f"Итого за месяц: {r['payment_byn']:g} BYN "
-                  "(первый год просто подписка, процент только при доходе выше 50000)")
-            return 0
-        if command in ("license", "лицензия"):
-            print("Дома бесплатно одна своя машина, смена раз в 30 дней,")
-            print("неисправности по ней без лимита: семья, учёба, помощь без дохода.")
-            print("Коммерческое использование без ИИ — все машины по коммерческой")
-            print("лицензии: 1% от дохода от использования программы, отчёт и")
-            print("оплата ежеквартально. Полные условия: LICENSE и")
-            print("COMMERCIAL-LICENSE. Твой тариф: avdiag tariff")
-            print("Дополнительные функции коммерческой версии (ИИ-бот по шагам,")
-            print("подписчики и учёт, языки, статистика, обновления) описаны")
-            print("в README, раздел «Коммерческое использование».")
-            return 0
         if command in ("buycheck", "покупка"):
             method = [m for m in methods
                       if m.filename == "proverka-pered-pokupkoy.md"]
@@ -619,7 +482,7 @@ def main(argv=None):
                                "Passat B8 2016 2.0 TDI") or ""
                 run_checklist(method[0], "Проверка перед покупкой",
                               "Проверка перед покупкой машины", car=car,
-                              complaint="осмотр перед покупкой", state=state)
+                              complaint="осмотр перед покупкой")
             return 0
         print(f"Не понял команду «{argv[0]}». Вот что умею:")
         print_help()
@@ -641,20 +504,19 @@ def main(argv=None):
              "ASCII-осциллограммы в терминале",
              "Калькуляторы: падение напряжения и утечка тока",
              "Проверка перед покупкой машины",
-             "HV-безопасность гибрид/электро",
-             "Тариф и своя машина: дома одна, коммерчески все"],
+             "HV-безопасность гибрид/электро"],
             hint="если машина уже перед тобой, выбирай первый пункт", footer="Идея: Геннадий Веренич · Реализация: Muse")
         if idx is None:
             print("Пока. Протоколы и журнал сохранены в домашней папке.")
             return 0
         if idx == 0:
-            diagnose(catalog, methods, state=state)
+            diagnose(catalog, methods)
         elif idx == 1:
-            symptom_search_menu(methods, state=state)
+            symptom_search_menu(methods)
         elif idx == 2:
             method = pick_method(methods, title="Все методики:")
             if method:
-                method_action(method, "Тип авто не указан", "Общая проверка", state=state)
+                method_action(method, "Тип авто не указан", "Общая проверка")
         elif idx == 3:
             query = ask_text("Слово для поиска", "MAP, CAN, VP44, утечка")
             if query:
@@ -662,7 +524,7 @@ def main(argv=None):
                                      title="Нашёл по слову:")
                 if method:
                     method_action(method, "Тип авто не указан", query,
-                                  complaint=query, state=state)
+                                  complaint=query)
         elif idx == 4:
             journal_menu()
         elif idx == 5:
@@ -677,14 +539,11 @@ def main(argv=None):
                                "Octavia A7 2015 1.6 TDI") or ""
                 run_checklist(method[0], "Проверка перед покупкой",
                               "Проверка перед покупкой машины", car=car,
-                              complaint="осмотр перед покупкой", state=state)
-        elif idx == 9:
-            tariff_menu(state)
-            methods = visible_methods(list_methods(catalog), state)
+                              complaint="осмотр перед покупкой")
         elif idx == 8:
             hv = [m for m in methods if m.filename == "hv-bezopasnost.md"]
             if hv:
-                show_method(hv[0], state=state)
+                show_method(hv[0])
             else:
                 print("Методику HV-безопасности не нашёл в папке methods/. "
                       "Проверь, что программа распакована полностью.")
