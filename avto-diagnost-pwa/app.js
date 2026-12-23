@@ -7,6 +7,8 @@ const METHODS = window.DATA.methods;
 const app = document.getElementById("app");
 let vehicle = null;   // выбранный тип машины
 let symptom = null;   // выбранный симптом
+const SAFETY_WARNING = "⚠ Предупреждение: это демонстрация возможностей полной версии, а не инструкция для повторения. Все работы на автомобиле должны выполняться на сервисе у специалистов. Не лезь в HV/BMS, тормоза, рулевое, SRS (подушки), топливную систему и проводку. Запах гари, дым, нагрев, искры, утечка топлива или ошибки безопасности — не продолжай, отойди от машины и вызывай эвакуатор/сервис.";
+const warnCard = () => `<div class="card"><span class="hv">${SAFETY_WARNING}</span></div>`;
 
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const symTitle = id => (CAT.symptoms.find(s=>s.id===id)||{}).title || id;
@@ -83,14 +85,14 @@ function bindMethods(){
 }
 function showHome(){
   setTab("home");
-  let h="<h2>Тип машины</h2><div class='chips'>";
+  let h=warnCard()+"<h2>Тип машины</h2><div class='chips'>";
   h+=`<button class="chip ${!vehicle?"on":""}" data-veh="">Все</button>`;
   for(const v of CAT.vehicle_types)
     h+=`<button class="chip ${vehicle===v.id?"on":""}" data-veh="${v.id}">${v.title}</button>`;
   h+="</div><h2>Жалоба / тема</h2><div class='list'>";
   for(const s of CAT.symptoms)
     h+=`<button data-sym="${s.id}">${s.title}</button>`;
-  h+="</div><h2>Все методики (44)</h2><div class='list'>";
+  h+="</div><h2>Все методики (49)</h2><div class='list'>";
   for(const f of Object.keys(METHODS).sort((a,b)=>METHODS[a].title.localeCompare(METHODS[b].title,"ru")))
     h+=methodButton(f);
   app.innerHTML=h+"</div>"; window.scrollTo(0,0);
@@ -115,7 +117,7 @@ function showFiltered(){
 }
 function showMethod(file){
   const m=METHODS[file];
-  app.innerHTML=`<button class="back" id="back">← Назад</button>
+  app.innerHTML=`<button class="back" id="back">← Назад</button>`+warnCard()+`
     <div class="row"><button class="btn-accent" id="check">Чек-лист по шагам</button></div>
     <div class="md">${md(m.text)}</div>`;
   window.scrollTo(0,0);
@@ -125,7 +127,7 @@ function showMethod(file){
 function showChecklist(file){
   const steps=extractChecklist(METHODS[file].text);
   const state=steps.map(()=>({done:false,res:"",note:""}));
-  let h=`<button class="back" id="back">← К методике</button><h2>${esc(METHODS[file].title)}</h2>
+  let h=`<button class="back" id="back">← К методике</button>`+warnCard()+`<p class="muted">Алгоритм показан для демонстрации: шаги описывают логику проверок сервиса, а не работу для повторения дома.</p><h2>${esc(METHODS[file].title)}</h2>
     <label>Машина (марка, модель, год)<input type="text" id="car" placeholder="например Opel Astra G 2001"></label>
     <label>Жалоба<input type="text" id="complaint"></label>`;
   steps.forEach((s,i)=>{
@@ -201,7 +203,7 @@ function showSearch(){
 /* ---------- калькуляторы: формулы те же, что в core.py ---------- */
 function showCalc(){
   setTab("calc");
-  app.innerHTML=`<h2>Падение напряжения на проводе</h2>
+  app.innerHTML=warnCard()+`<p class="muted">Демонстрация расчёта, не инструкция для повторения: измерения под нагрузкой и работы с проводкой выполняет сервис.</p><h2>Падение напряжения на проводе</h2>
     <label>Ток, А<input type="number" id="cur" value="40" inputmode="decimal"></label>
     <label>Длина провода в одну сторону, м<input type="number" id="len" value="2.5" inputmode="decimal"></label>
     <label>Сечение, мм²<input type="number" id="sec" value="16" inputmode="decimal"></label>

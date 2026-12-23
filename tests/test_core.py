@@ -39,6 +39,24 @@ class TestDemo(unittest.TestCase):
         self.assertTrue(search_by_symptom(self.methods, "не заряжается"))
     def test_sections(self):
         self.assertTrue(sections(self.texts["bazovye-proverki.md"]))
+    def test_safety_warnings_everywhere(self):
+        for name, text in self.texts.items():
+            self.assertIn("не инструкция для повторения", text, name)
+            self.assertIn("на сервисе у специалистов", text, name)
+            self.assertIn("эвакуатор/сервис", text, name)
+        for rel in ["README.md", "main.py", "docs/INSTRUKCIYA.md",
+                    "avto-diagnost-pwa/index.html", "avto-diagnost-pwa/app.js",
+                    "avto-diagnost-pwa/README.txt"]:
+            body = (ROOT / rel).read_text()
+            self.assertIn("не инструкция для повторения", body, rel)
+            self.assertIn("сервис", body, rel)
+    def test_dangerous_instructions_removed(self):
+        joined = "\n".join(self.texts.values())
+        for phrase in ["плюс к плюсу", "минус донора на массу",
+                       "клемму минус снять", "снять минус первым",
+                       "Поддомкрачивать машину", "Гайки колёс после шиномонтажа проверить",
+                       "Запусти двигатель, измерь", "Полностью заряди 12 В"]:
+            self.assertNotIn(phrase, joined)
     def test_no_bot_files(self):
         names = [str(p.relative_to(ROOT)) for p in ROOT.rglob("*") if p.is_file()]
         self.assertFalse(any("telegram" in n or "bot_" in n for n in names))
