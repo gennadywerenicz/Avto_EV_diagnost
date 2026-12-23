@@ -1,0 +1,44 @@
+import unittest
+from pathlib import Path
+from avto.core import (extract_checklist, filter_methods, list_methods,
+                       load_catalog, search_by_symptom, search_methods, sections)
+ROOT = Path(__file__).resolve().parents[1]
+HOME = {"bazovye-proverki.md","hv-bezopasnost.md","ev-12v-i-gotovnost.md",
+        "ev-zaryadka.md","zaryadka-12v.md","utechka-toka.md",
+        "ohlazhdenie-ventilyator.md","dop-multimedia-kamery-svet-farkop.md",
+        "proverka-pered-pokupkoy.md","gibrid-vidy.md","zapusk-starter.md"}
+
+class TestDemo(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = load_catalog()
+        cls.methods = list_methods(cls.catalog)
+        cls.texts = {m.filename: m.text() for m in cls.methods}
+    def test_skeleton_all_methods(self):
+        self.assertEqual(len(self.methods), 48)
+        for name, text in self.texts.items():
+            self.assertIn("Скелет полной версии", text, name)
+            self.assertIn("Содержимое — в полной версии", text, name)
+    def test_home_content(self):
+        for name in HOME:
+            self.assertIn("Чек-лист по шагам", self.texts[name], name)
+            self.assertGreaterEqual(len(extract_checklist(self.texts[name])), 3, name)
+        self.assertIn("Лампочки", self.texts["bazovye-proverki.md"])
+        self.assertIn("Оранжевые кабели", self.texts["hv-bezopasnost.md"])
+    def test_special_content_removed(self):
+        joined = "\n".join(self.texts.values())
+        for word in ["PSG16", "Airmatic", "ODIS", "максимальные обороты"]:
+            self.assertNotIn(word, joined)
+        self.assertIn("Добавление ключа", self.texts["klyuchi-dobavlenie.md"])
+    def test_search_and_filter(self):
+        self.assertTrue(search_methods(self.methods, "лампочки"))
+        self.assertTrue(filter_methods(self.methods, vehicle="ev"))
+        self.assertTrue(search_by_symptom(self.methods, "не заряжается"))
+    def test_sections(self):
+        self.assertTrue(sections(self.texts["bazovye-proverki.md"]))
+    def test_no_bot_files(self):
+        names = [str(p.relative_to(ROOT)) for p in ROOT.rglob("*") if p.is_file()]
+        self.assertFalse(any("telegram" in n or "bot_" in n for n in names))
+
+if __name__ == "__main__":
+    unittest.main()
