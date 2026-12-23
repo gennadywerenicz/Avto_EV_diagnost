@@ -868,6 +868,18 @@
         "Neta",
         "Wuling"
       ]
+    },
+    "passat-b5-dom.md": {
+      "vehicles": [
+        "benzin",
+        "dizel"
+      ],
+      "symptoms": [
+        "obshaya",
+        "ne-zavoditsya",
+        "net-zaryadki-12v"
+      ],
+      "hv": false
     }
   },
   "symptoms": [

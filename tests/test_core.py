@@ -6,7 +6,8 @@ ROOT = Path(__file__).resolve().parents[1]
 HOME = {"bazovye-proverki.md","hv-bezopasnost.md","ev-12v-i-gotovnost.md",
         "ev-zaryadka.md","zaryadka-12v.md","utechka-toka.md",
         "ohlazhdenie-ventilyator.md","dop-multimedia-kamery-svet-farkop.md",
-        "proverka-pered-pokupkoy.md","gibrid-vidy.md","zapusk-starter.md"}
+        "proverka-pered-pokupkoy.md","gibrid-vidy.md","zapusk-starter.md",
+        "passat-b5-dom.md"}
 
 class TestDemo(unittest.TestCase):
     @classmethod
@@ -15,7 +16,7 @@ class TestDemo(unittest.TestCase):
         cls.methods = list_methods(cls.catalog)
         cls.texts = {m.filename: m.text() for m in cls.methods}
     def test_skeleton_all_methods(self):
-        self.assertEqual(len(self.methods), 48)
+        self.assertEqual(len(self.methods), 49)
         for name, text in self.texts.items():
             self.assertIn("Скелет полной версии", text, name)
             self.assertIn("Содержимое — в полной версии", text, name)
@@ -24,6 +25,8 @@ class TestDemo(unittest.TestCase):
             self.assertIn("Чек-лист по шагам", self.texts[name], name)
             self.assertGreaterEqual(len(extract_checklist(self.texts[name])), 3, name)
         self.assertIn("Лампочки", self.texts["bazovye-proverki.md"])
+        self.assertIn("Passat B5", self.texts["passat-b5-dom.md"])
+        self.assertIn("Nissan Leaf", self.texts["ev-zaryadka.md"])
         self.assertIn("Оранжевые кабели", self.texts["hv-bezopasnost.md"])
     def test_special_content_removed(self):
         joined = "\n".join(self.texts.values())
