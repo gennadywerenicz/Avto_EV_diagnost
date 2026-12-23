@@ -59,4 +59,4 @@ SRS (подушки), топливную систему и проводку не
 
 About: Free home demo of the full car-diagnostics navigator: complete method skeleton, step-by-step algorithm, Volkswagen Passat B5 and Nissan Leaf written out, safety and simple home topics. No chatbot, no AI, no limits. Demonstration only — all work belongs to a service. Main materials are in Russian.
 
-© 2026 Gennady Werenicz · Concept & Creative Direction: Gennady Werenicz · System Architecture & Development: Muse
+© 2026 Gennady Werenicz · Concept, Creative Direction & Hardware Engineering: Gennady Werenicz · System Architecture & Development: Muse

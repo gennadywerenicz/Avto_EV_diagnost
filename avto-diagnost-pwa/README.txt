@@ -46,4 +46,4 @@ https://gennadywerenicz.github.io/Avto_EV_diagnost/avto-diagnost-pwa/
 
 About: Offline phone demo: full method skeleton, step-by-step algorithm, Passat B5 and Nissan Leaf, safety and simple home topics. Demonstration only — all work belongs to a service. Main materials are in Russian.
 
-© 2026 Gennady Werenicz · Concept & Creative Direction: Gennady Werenicz · System Architecture & Development: Muse
+© 2026 Gennady Werenicz · Concept, Creative Direction & Hardware Engineering: Gennady Werenicz · System Architecture & Development: Muse
