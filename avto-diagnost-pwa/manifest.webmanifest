@@ -1,7 +1,7 @@
 {
   "name": "Avto Diagnost",
   "short_name": "Avto Diagnost",
-  "description": "Home demonstration edition of the car-diagnostics navigator: 49-method skeleton, step-by-step checklists, journal and calculators. Works offline. Concept & Creative Director: Gennady Werenicz · System Architecture & Implementation: Muse",
+  "description": "Home demonstration edition of the car-diagnostics navigator: 49-method skeleton, step-by-step checklists, journal and calculators. Works offline.",
   "lang": "ru",
   "start_url": ".",
   "scope": ".",

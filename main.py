@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """avto-diagnost — home demonstration edition of the car fault
-diagnostic navigator. Concept & Creative Director: Gennady Werenicz · System Architecture & Implementation: Muse.
+diagnostic navigator.
 
 Дружелюбное терминальное меню по-русски: тип авто -> жалоба или симптом ->
 методика -> чек-лист -> протокол и журнал ремонтов. Дополнительно: поиск
@@ -383,7 +383,6 @@ def journal_menu():
 
 def print_help():
     print("""avto-diagnost — home demonstration edition.
-Concept & Creative Director: Gennady Werenicz · System Architecture & Implementation: Muse.
 
 ПРЕДУПРЕЖДЕНИЕ: демонстрация возможностей полной версии, не инструкция
 для повторения. Все работы на автомобиле — на сервисе у специалистов.
@@ -491,7 +490,6 @@ def main(argv=None):
         return 2
 
     print("avto-diagnost — home demonstration edition")
-    print("Concept & Creative Director: Gennady Werenicz · System Architecture & Implementation: Muse")
     print(SAFETY_WARNING)
     print("Сначала понять и записать симптом для сервиса.")
     print("В любом меню 0 или «назад» возвращает назад, Ctrl+C останавливает "
@@ -508,9 +506,11 @@ def main(argv=None):
              "Калькуляторы: падение напряжения и утечка тока",
              "Проверка перед покупкой машины",
              "HV-безопасность гибрид/электро"],
-            hint="если машина уже перед тобой, выбирай первый пункт", footer="Concept & Creative Director: Gennady Werenicz · System Architecture & Implementation: Muse")
+            hint="если машина уже перед тобой, выбирай первый пункт")
         if idx is None:
             print("Пока. Протоколы и журнал сохранены в домашней папке.")
+            print()
+            print("Concept & Creative Director: Gennady Werenicz · System Architecture & Implementation: Muse")
             return 0
         if idx == 0:
             diagnose(catalog, methods)
@@ -557,3 +557,5 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except (KeyboardInterrupt, EOFError):
         print("\nОстановлено. Уже сохранённые протоколы и журнал не потеряны.")
+        print()
+        print("Concept & Creative Director: Gennady Werenicz · System Architecture & Implementation: Muse")

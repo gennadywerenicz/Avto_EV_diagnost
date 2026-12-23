@@ -1,13 +1,6 @@
 Avto Diagnost for phone (PWA), home demonstration edition
 ==========================================================
 
-Concept & Creative Director: Gennady Werenicz · System Architecture & Implementation: Muse
-
-Offline phone demo: full method skeleton, step-by-step algorithm,
-Passat B5 and Nissan Leaf, safety and simple home topics.
-Demonstration only — all work belongs to a service.
-Main materials are in Russian.
-
 ПРЕДУПРЕЖДЕНИЕ: это демонстрация возможностей полной версии,
 а не инструкция для повторения. Все работы на автомобиле должны
 выполняться на сервисе у специалистов. Не лезь в HV/BMS, тормоза,
@@ -50,5 +43,7 @@ https://gennadywerenicz.github.io/Avto_EV_diagnost/avto-diagnost-pwa/
 
 Журнал хранится в localStorage браузера на телефоне. Чистка данных
 браузера его сотрёт — важное скачивай кнопкой «Скачать журнал файлом».
+
+About: Offline phone demo: full method skeleton, step-by-step algorithm, Passat B5 and Nissan Leaf, safety and simple home topics. Demonstration only — all work belongs to a service. Main materials are in Russian.
 
 Concept & Creative Director: Gennady Werenicz · System Architecture & Implementation: Muse
